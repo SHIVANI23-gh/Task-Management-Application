@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A modern task management application for creating, updating, and tracking tasks with real-time updates.">
+  <title>TaskFlow — Task Management App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ==================== AUTH SECTION ==================== -->
+  <section id="auth-section">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <div class="logo-icon">📋</div>
+        <h1>TaskFlow</h1>
+        <p>Manage your tasks effortlessly</p>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Error Message -->
+      <div class="auth-error" id="auth-error"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-btn">Login</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="reg-username">Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password" required minlength="4">
+        </div>
+        <button type="submit" class="btn btn-primary" id="register-btn">Create Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== APP SECTION ==================== -->
+  <section id="app-section">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <div class="nav-icon">📋</div>
+        <h2>TaskFlow</h2>
+      </div>
+      <div class="nav-right">
+        <div class="nav-user">
+          <span class="connection-dot connected" id="ws-status" title="Real-time connected"></span>
+          <div class="nav-avatar" id="nav-avatar">U</div>
+          <span id="nav-username">User</span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <div class="stat-card total">
+          <div class="stat-label">Total Tasks</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card progress">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" id="stat-progress">0</div>
+        </div>
+        <div class="stat-card completed">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="stat-completed">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <h3>My Tasks</h3>
+          <div class="filter-btns">
+            <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+            <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterTasks('in-progress')">In Progress</button>
+            <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+          </div>
+        </div>
+        <button class="btn-add-task" onclick="openModal()">
+          <span>＋</span> Add Task
+        </button>
+      </div>
+
+      <!-- Tasks Grid -->
+      <div class="tasks-grid" id="tasks-grid">
+        <!-- Tasks will be rendered here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TASK MODAL ==================== -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal">
+      <h3 id="modal-title">Add New Task</h3>
+      <form id="task-form" onsubmit="handleTaskSubmit(event)">
+        <input type="hidden" id="task-id">
+        <div class="form-group">
+          <label for="task-title">Task Title</label>
+          <input type="text" id="task-title" placeholder="What needs to be done?" required>
+        </div>
+        <div class="form-group">
+          <label for="task-description">Description</label>
+          <textarea id="task-description" placeholder="Add more details..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="task-status">Status</label>
+          <select id="task-status">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="task-priority">Priority</label>
+          <select id="task-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="task-due">Due Date</label>
+          <input type="date" id="task-due">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modal-submit-btn">Add Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
